@@ -162,7 +162,7 @@ export default function Sales({ sales, addSale, updateSale, deleteSale, defaultR
   const splitNum = Number(form.split) || 0
 
   // 20% referral split: your cut of the TOTAL deal commission, all upfront, $0 close.
-  // Otherwise: full 40% upfront of base 2% (never reduced by split); close = (60% base + bonus) × split.
+  // Otherwise: full 40% upfront of base 2%; close = base×(split−40%) + bonus×split, so your total is split% of the whole deal.
   const isReferral = splitNum <= 20
   const previewBaseRate = Math.min(rateNum, BASE_RATE)
   const previewBaseComm = salePriceNum * (previewBaseRate / 100)
@@ -172,7 +172,7 @@ export default function Sales({ sales, addSale, updateSale, deleteSale, defaultR
     : previewBaseComm * 0.4
   const previewAtClose = isReferral
     ? 0
-    : (previewBaseComm * 0.6 + previewBonus) * (splitNum / 100)
+    : Math.max(0, previewBaseComm * (splitNum / 100 - 0.4) + previewBonus * (splitNum / 100))
   const previewCommission = previewUpfront + previewAtClose
 
   // Clawback preview: portion of BASE commission owed back on a bust.
@@ -279,8 +279,8 @@ export default function Sales({ sales, addSale, updateSale, deleteSale, defaultR
     }
     const baseComm = price * (Math.min(rate, BASE_RATE) / 100)
     const bonus = price * (Math.max(0, rate - BASE_RATE) / 100)
-    // Upfront: full 40% of base (no split). Closing: (60% base + bonus) × split.
-    return { upfront: baseComm * 0.4, closing: (baseComm * 0.6 + bonus) * split }
+    // Upfront: full 40% of base. Closing: base×(split−40%) + bonus×split.
+    return { upfront: baseComm * 0.4, closing: Math.max(0, baseComm * (split - 0.4) + bonus * split) }
   }
 
   // Clawback amount owed back on a busted sale: portion of BASE commission
@@ -662,7 +662,7 @@ export default function Sales({ sales, addSale, updateSale, deleteSale, defaultR
                 <div className="text-[10px] text-muted mt-1">
                   {isReferral
                     ? `Referral · ${form.split}% of total commission, all upfront`
-                    : `Full 40% upfront · ${form.split}% of back-end at close`}
+                    : `Full 40% upfront · close brings you to ${form.split}% of the deal`}
                 </div>
                 {previewBonus > 0 && (
                   <div className="text-[10px] text-gold-dark mt-1">

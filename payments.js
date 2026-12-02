@@ -5,9 +5,9 @@
 // Commission model:
 //   - Upfront (40%) is ALWAYS the full 40% of the BASE 2% commission.
 //     It is never reduced by the split — you collect the whole upfront.
-//   - Closing (60%) is the remaining 60% of the base PLUS the full dirt
-//     bonus (any rate above 2%, e.g. the 0.5% on Dirt). The split %
-//     applies ONLY to this closing payment (your share of the back end).
+//   - Closing is whatever brings your total to your split % of the WHOLE deal
+//     (base + dirt bonus), after the full 40% upfront you already got.
+//     e.g. 70/30: you get 40% + 30% of base, and 70% of the bonus.
 //   - 100% split = you keep the entire closing too.
 //
 // Busted deals:
@@ -58,7 +58,7 @@ export function payDateFor(dateStr, contractDateStr) {
 /**
  * Split a sale into upfront + closing payments.
  *  - upfront = 40% of the FULL base-2% commission (split does NOT reduce it)
- *  - closing = (60% of base + full dirt bonus) × split%
+ *  - closing = base × (split − 40%) + bonus × split (your total = split% of whole deal)
  * Returns { upfront, closing }.
  */
 function splitCommission(sale) {
@@ -87,8 +87,8 @@ function splitCommission(sale) {
   // Upfront: full 40% of base, NOT reduced by split
   const upfront = baseCommission * 0.4
 
-  // Closing: (60% of base + full bonus), then your split share
-  const closing = (baseCommission * 0.6 + bonus) * split
+  // Closing: base × (split − 40%) + bonus × split
+  const closing = Math.max(0, baseCommission * (split - 0.4) + bonus * split)
 
   return { upfront, closing }
 }
