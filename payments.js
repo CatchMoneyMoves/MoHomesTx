@@ -5,9 +5,9 @@
 // Commission model:
 //   - Upfront (40%) is ALWAYS the full 40% of the BASE 2% commission.
 //     It is never reduced by the split — you collect the whole upfront.
-//   - Closing is whatever brings your total to your split % of the WHOLE deal
-//     (base + dirt bonus), after the full 40% upfront you already got.
-//     e.g. 70/30: you get 40% + 30% of base, and 70% of the bonus.
+//   - Closing (60%) is the remaining 60% of the base PLUS the full dirt
+//     bonus (any rate above 2%, e.g. the 0.5% on Dirt). The split %
+//     applies ONLY to this closing payment (your share of the back end).
 //   - 100% split = you keep the entire closing too.
 //
 // Busted deals:
@@ -34,34 +34,30 @@ const SEMI_MONTHLY_START = { year: 2026, month: 10 } // 1-indexed month
 const FIRST_HALF_PAY_DAY = 22
 const SECOND_HALF_PAY_DAY = 7
 
-// The plan is set by the sale's CONTRACT date, not the payment's own date:
-//   Contract before Oct 1, 2026 -> old plan for every payment on that sale
-//     (upfront AND closing paid the 7th of the month after their date).
-//   Contract on/after Oct 1, 2026 -> semi-monthly for every payment.
-// Pass contractDateStr so closing/bust payments follow the sale's plan.
-export function payDateFor(dateStr, contractDateStr) {
+export function payDateFor(dateStr) {
   if (!dateStr) return null
-  // Parse as local date (not UTC) to avoid the off-by-one-day bug.
+  // Parse as local date (not UTC) to avoid timezone-off-by-one-day bug.
+  // new Date('YYYY-MM-DD') parses as UTC midnight, which in US timezones
+  // rolls back to the previous day — causing the wrong period to be used.
   const [year, month, day] = dateStr.split('-').map(Number)
   if (!year || !month || !day) return null
-  const [py, pm] = (contractDateStr || dateStr).split('-').map(Number)
-  const planYear = py && pm ? py : year
-  const planMonth = py && pm ? pm : month
-  const oldPlan =
-    planYear < SEMI_MONTHLY_START.year ||
-    (planYear === SEMI_MONTHLY_START.year && planMonth < SEMI_MONTHLY_START.month)
-  if (oldPlan) return new Date(year, month, SECOND_HALF_PAY_DAY)
+  // month is 1-indexed from the string; Date is 0-indexed.
+  const beforeSwitch =
+    year < SEMI_MONTHLY_START.year ||
+    (year === SEMI_MONTHLY_START.year && month < SEMI_MONTHLY_START.month)
+  if (beforeSwitch) return new Date(year, month, SECOND_HALF_PAY_DAY)
   if (day <= 15) return new Date(year, month - 1, FIRST_HALF_PAY_DAY)
+  // Passing `month` (1-indexed) advances one month; Dec rolls into Jan.
   return new Date(year, month, SECOND_HALF_PAY_DAY)
 }
 
 /**
  * Split a sale into upfront + closing payments.
  *  - upfront = 40% of the FULL base-2% commission (split does NOT reduce it)
- *  - closing = base × (split − 40%) + bonus × split (your total = split% of whole deal)
+ *  - closing = base × (split% − 40%) + dirt bonus × split%
  * Returns { upfront, closing }.
  */
-function splitCommission(sale) {
+export function splitCommission(sale) {
   const salePrice = Number(sale.sale_price || 0)
   const rate = Number(sale.commission_rate || 0)
   const splitPct = Number(sale.split || 100)
@@ -87,8 +83,9 @@ function splitCommission(sale) {
   // Upfront: full 40% of base, NOT reduced by split
   const upfront = baseCommission * 0.4
 
-  // Closing: base × (split − 40%) + bonus × split
-  const closing = Math.max(0, baseCommission * (split - 0.4) + bonus * split)
+  // Closing: your split share of the whole deal, minus the 40% you already got.
+  // e.g. 70/30 → 40% upfront + 30% of base at close = 70% total. Bonus × split.
+  const closing = Math.max(0, baseCommission * (split - 0.4)) + bonus * split
 
   return { upfront, closing }
 }
@@ -115,8 +112,8 @@ function clawbackAmount(sale) {
  */
 function clawbackDate(sale) {
   return (
-    payDateFor(sale.bust_date, sale.contract_date) ||
-    payDateFor(sale.closing_date, sale.contract_date) ||
+    payDateFor(sale.bust_date) ||
+    payDateFor(sale.closing_date) ||
     payDateFor(sale.contract_date) ||
     new Date()
   )
@@ -196,7 +193,7 @@ export function paymentsFromSale(sale) {
 
   // Closing — based on closing date (60% of base + bonus, × split)
   if (sale.closing_date && closing > 0) {
-    const payDate = payDateFor(sale.closing_date, sale.contract_date)
+    const payDate = payDateFor(sale.closing_date)
     if (payDate) {
       payments.push({
         date: payDate,
