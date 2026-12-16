@@ -54,10 +54,10 @@ export function payDateFor(dateStr) {
 /**
  * Split a sale into upfront + closing payments.
  *  - upfront = 40% of the FULL base-2% commission (split does NOT reduce it)
- *  - closing = (60% of base + full dirt bonus) × split%
+ *  - closing = base × (split% − 40%) + dirt bonus × split%
  * Returns { upfront, closing }.
  */
-function splitCommission(sale) {
+export function splitCommission(sale) {
   const salePrice = Number(sale.sale_price || 0)
   const rate = Number(sale.commission_rate || 0)
   const splitPct = Number(sale.split || 100)
@@ -83,8 +83,9 @@ function splitCommission(sale) {
   // Upfront: full 40% of base, NOT reduced by split
   const upfront = baseCommission * 0.4
 
-  // Closing: (60% of base + full bonus), then your split share
-  const closing = (baseCommission * 0.6 + bonus) * split
+  // Closing: your split share of the whole deal, minus the 40% you already got.
+  // e.g. 70/30 → 40% upfront + 30% of base at close = 70% total. Bonus × split.
+  const closing = Math.max(0, baseCommission * (split - 0.4)) + bonus * split
 
   return { upfront, closing }
 }
@@ -197,7 +198,8 @@ export function paymentsFromSale(sale) {
       payments.push({
         date: payDate,
         amount: closing,
-        percent: 60,
+        // Show your real share of base at close (70/30 → 30%, 100% → 60%)
+        percent: Math.max(0, Math.round((Number(sale.split || 100) / 100 - 0.4) * 100)),
         type: 'closing',
         saleId: sale.id,
         buyerName: sale.buyer_name,

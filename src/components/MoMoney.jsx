@@ -35,12 +35,15 @@ export default function MoMoney({
   const upcomingByMonth = useMemo(() => {
     const groups = {}
     upcoming.forEach((p) => {
-      const key = `${p.date.getFullYear()}-${p.date.getMonth()}`
+      // Group by exact payday (22nd / 7th), not just the month
+      const key = `${p.date.getFullYear()}-${p.date.getMonth()}-${p.date.getDate()}`
       if (!groups[key]) {
         groups[key] = {
           year: p.date.getFullYear(),
           month: p.date.getMonth(),
-          label: p.date.toLocaleString('en', { month: 'long', year: 'numeric' }),
+          day: p.date.getDate(),
+          time: p.date.getTime(),
+          label: `Payday · ${p.date.toLocaleString('en', { month: 'short', day: 'numeric', year: 'numeric' })}`,
           payments: [],
           total: 0,
         }
@@ -48,22 +51,22 @@ export default function MoMoney({
       groups[key].payments.push(p)
       groups[key].total += p.amount
     })
-    return Object.values(groups).sort((a, b) => {
-      if (a.year !== b.year) return a.year - b.year
-      return a.month - b.month
-    })
+    return Object.values(groups).sort((a, b) => a.time - b.time)
   }, [upcoming])
 
   // Group collected (past) payments by month, most recent month first
   const pastByMonth = useMemo(() => {
     const groups = {}
     past.forEach((p) => {
-      const key = `${p.date.getFullYear()}-${p.date.getMonth()}`
+      // Group by exact payday (22nd / 7th), not just the month
+      const key = `${p.date.getFullYear()}-${p.date.getMonth()}-${p.date.getDate()}`
       if (!groups[key]) {
         groups[key] = {
           year: p.date.getFullYear(),
           month: p.date.getMonth(),
-          label: p.date.toLocaleString('en', { month: 'long', year: 'numeric' }),
+          day: p.date.getDate(),
+          time: p.date.getTime(),
+          label: `Payday · ${p.date.toLocaleString('en', { month: 'short', day: 'numeric', year: 'numeric' })}`,
           payments: [],
           total: 0,
         }
@@ -71,10 +74,7 @@ export default function MoMoney({
       groups[key].payments.push(p)
       groups[key].total += p.amount
     })
-    return Object.values(groups).sort((a, b) => {
-      if (a.year !== b.year) return b.year - a.year
-      return b.month - a.month
-    })
+    return Object.values(groups).sort((a, b) => b.time - a.time)
   }, [past])
 
   // Chart data — Jan of current year through Dec next year (covers past collected + future forecast)
@@ -211,7 +211,7 @@ export default function MoMoney({
           </div>
           <div className="space-y-5">
             {upcomingByMonth.map((group) => (
-              <div key={`${group.year}-${group.month}`}>
+              <div key={group.time}>
                 <div className="flex items-baseline justify-between mb-2 pb-2 border-b border-line">
                   <div className="text-xs uppercase tracking-widest text-gold-dark font-medium">
                     {group.label}
@@ -264,7 +264,7 @@ export default function MoMoney({
           <p className="text-xs text-muted mb-4">{past.length} payment{past.length !== 1 ? 's' : ''} based on contract/closing dates that have passed</p>
           <div className="space-y-5">
             {pastByMonth.map((group) => (
-              <div key={`${group.year}-${group.month}`}>
+              <div key={group.time}>
                 <div className="flex items-baseline justify-between mb-2 pb-2 border-b border-line">
                   <div className="text-xs uppercase tracking-widest text-gold-dark font-medium">
                     {group.label}

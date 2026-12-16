@@ -4,18 +4,18 @@
 
 :root {
   color-scheme: light;
-  --cream: 244 247 250;      /* page bg      #f4f7fa */
+  --cream: 250 250 247;      /* page bg      #fafaf7 */
   --card: 255 255 255;       /* cards/inputs #ffffff */
-  --alt: 234 240 245;        /* alt surface  #eaf0f5 */
+  --alt: 242 240 232;        /* alt surface  #f2f0e8 */
   --ink: 11 15 20;           /* text         #0b0f14 */
   --panel: 11 15 20;         /* dark panels  #0b0f14 */
-  --onpanel: 244 247 250;    /* text on panel */
-  --gold: 0 119 192;         /* Magic blue   #0077c0 */
-  --gold-dark: 0 90 148;     /* blue text    #005a94 */
-  --gold-soft: 227 241 251;  /* blue tint    #e3f1fb */
-  --line: 221 229 236;       /* borders      #dde5ec */
-  --muted: 58 71 86;         /* #3a4756 */
-  --subtle: 132 147 161;     /* #8493a1 */
+  --onpanel: 250 250 247;    /* text on panel */
+  --gold: 212 175 55;        /* gold         #d4af37 */
+  --gold-dark: 154 123 28;   /* gold text    #9a7b1c */
+  --gold-soft: 247 239 212;  /* gold tint    #f7efd4 */
+  --line: 230 226 214;       /* borders      #e6e2d6 */
+  --muted: 74 70 62;         /* #4a463e */
+  --subtle: 140 134 120;     /* #8c8678 */
   /* status chips */
   --st-blue-fg: 29 78 216;   --st-blue-bg: 219 234 254;
   --st-green-fg: 4 120 87;   --st-green-bg: 209 250 229;
@@ -25,17 +25,17 @@
 .dark {
   color-scheme: dark;
   --cream: 0 0 0;            /* #000000 */
-  --card: 13 16 20;          /* #0d1014 */
-  --alt: 10 12 15;           /* #0a0c0f */
+  --card: 13 13 13;          /* #0d0d0d */
+  --alt: 10 10 10;           /* #0a0a0a */
   --ink: 237 237 237;        /* #ededed */
-  --panel: 10 42 66;         /* deep Magic blue panel #0a2a42 */
+  --panel: 31 26 10;         /* deep gold panel #1f1a0a */
   --onpanel: 244 247 250;
-  --gold: 43 155 224;        /* #2b9be0 */
-  --gold-dark: 91 181 238;   /* #5bb5ee */
-  --gold-soft: 12 37 54;     /* #0c2536 */
-  --line: 30 39 48;          /* #1e2730 */
+  --gold: 212 175 55;        /* #d4af37 */
+  --gold-dark: 230 198 92;   /* #e6c65c */
+  --gold-soft: 42 35 13;     /* #2a230d */
+  --line: 38 35 30;          /* #26231e */
   --muted: 163 163 163;      /* #a3a3a3 */
-  --subtle: 127 139 150;     /* #7f8b96 */
+  --subtle: 138 133 122;     /* #8a857a */
   --st-blue-fg: 96 165 250;  --st-blue-bg: 23 37 84;
   --st-green-fg: 74 222 128; --st-green-bg: 5 46 22;
   --st-red-fg: 248 113 113;  --st-red-bg: 69 10 10;

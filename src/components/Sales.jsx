@@ -172,7 +172,7 @@ export default function Sales({ sales, addSale, updateSale, deleteSale, defaultR
     : previewBaseComm * 0.4
   const previewAtClose = isReferral
     ? 0
-    : (previewBaseComm * 0.6 + previewBonus) * (splitNum / 100)
+    : Math.max(0, previewBaseComm * (splitNum / 100 - 0.4)) + previewBonus * (splitNum / 100)
   const previewCommission = previewUpfront + previewAtClose
 
   // Clawback preview: portion of BASE commission owed back on a bust.
@@ -280,7 +280,7 @@ export default function Sales({ sales, addSale, updateSale, deleteSale, defaultR
     const baseComm = price * (Math.min(rate, BASE_RATE) / 100)
     const bonus = price * (Math.max(0, rate - BASE_RATE) / 100)
     // Upfront: full 40% of base (no split). Closing: (60% base + bonus) × split.
-    return { upfront: baseComm * 0.4, closing: (baseComm * 0.6 + bonus) * split }
+    return { upfront: baseComm * 0.4, closing: Math.max(0, baseComm * (split - 0.4)) + bonus * split }
   }
 
   // Clawback amount owed back on a busted sale: portion of BASE commission
