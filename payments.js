@@ -198,7 +198,8 @@ export function paymentsFromSale(sale) {
       payments.push({
         date: payDate,
         amount: closing,
-        percent: 60,
+        // Show your real share of base at close (70/30 → 30%, 100% → 60%)
+        percent: Math.max(0, Math.round((Number(sale.split || 100) / 100 - 0.4) * 100)),
         type: 'closing',
         saleId: sale.id,
         buyerName: sale.buyer_name,
